@@ -4,6 +4,17 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>jo's library</title>
+<meta name="description" content="an archive of the books i own"/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://de-jpg.github.io/SYMBIOTE/"/>
+<meta property="og:title" content="jo's library"/>
+<meta property="og:description" content="an archive of the books i own"/>
+<meta property="og:image" content="https://de-jpg.github.io/SYMBIOTE/preview.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="josiah prince gomez in red letters on black"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23dc3232'/%3E%3C/svg%3E"/>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -51,6 +62,9 @@ button,a{color:inherit;-webkit-tap-highlight-color:transparent;}
 .drlb{font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:6px;}
 .drt{display:inline-block;background:none;font-size:12px;text-align:left;color:rgba(255,255,255,0.75);border:1px solid rgba(255,255,255,0.2);padding:8px 10px;margin:0 6px 6px 0;}
 .drt:hover{border-color:rgba(255,255,255,0.6);color:#fff;}
+.pics{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:8px;}
+.pics img{display:block;height:min(230px,26vh);width:auto;max-width:100%;object-fit:contain;object-position:left;flex:none;scroll-snap-align:start;}
+.credit{font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:16px;}
 .dac{display:flex;gap:10px;margin-top:20px;}
 .btn{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.8);font-size:13px;padding:10px;text-decoration:none;text-align:center;}
 .btn:hover{border-color:#fff;color:#fff;}
@@ -58,6 +72,7 @@ button,a{color:inherit;-webkit-tap-highlight-color:transparent;}
 .btn.main:hover{background:rgba(255,255,255,0.85);}
 .btn:disabled{background:transparent;border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.62);}
 
+#detailCard .dac{position:sticky;bottom:-24px;background:#050505;margin:8px 0 -24px;padding:12px 0 24px;}
 #searchBox{z-index:150;display:none;}
 #searchBox.open{display:block;}
 .field{width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.45);border-radius:0;color:#fff;font-size:16px;padding:10px 0;outline:none;}
@@ -99,6 +114,8 @@ button.sr:hover{color:#fff;}
 <div id="detailCard" class="panel" role="dialog" aria-labelledby="dcT">
   <button class="x" id="dcClose" aria-label="close">✕</button>
   <div class="di" id="dcI"></div>
+  <div class="pics" id="dcPics" hidden></div>
+  <div class="credit" id="dcCredit" hidden>cover from <a href="https://openlibrary.org" target="_blank" rel="noopener">open library</a></div>
   <div class="dt" id="dcT"></div>
   <div class="da" id="dcA"></div>
   <div class="dc" id="dcC"></div>
@@ -369,7 +386,48 @@ function getConnectedBooks(bn){
   });
 }
 
+// ── COVERS ──
+// Dots grow into covers as you zoom in, or as soon as a category is open.
+let coverAmount=0,loading=0;
+function coverImage(b){
+  if(!b.cover||b.img===null)return null;
+  if(!b.img){
+    if(loading>=6)return null;
+    loading++;
+    const im=b.img=new Image();
+    im.onload=()=>{loading--;im.at=performance.now();};
+    im.onerror=()=>{loading--;b.img=null;};
+    im.src=photoUrl(b.cover,'M');
+    return null;
+  }
+  return b.img.at?b.img:null;
+}
+// Size on screen of a book's cover, or null while it is still a dot
+function coverBox(bn){
+  const im=bn.book.img;
+  if(!coverAmount||!im||!im.at)return null;
+  const k=Math.min(34/im.naturalWidth,40/im.naturalHeight)*zoom*(focusedCat?1:0.76);
+  return{w:im.naturalWidth*k,h:im.naturalHeight*k};
+}
+function drawCover(bn,s,al,big){
+  const im=coverImage(bn.book),box=coverBox(bn);
+  if(!im||!box)return 0;
+  const a=coverAmount*(calm?1:Math.min(1,(performance.now()-im.at)/300)),g=(0.4+0.6*a)*(big?1.18:1);
+  const w=box.w*g,h=box.h*g,out=getStatus(bn.book);
+  gx.globalAlpha=a;
+  gx.fillStyle='#000';gx.fillRect(s.x-w/2,s.y-h/2,w,h);
+  gx.globalAlpha=a*(out?0.35:al);
+  gx.drawImage(im,s.x-w/2,s.y-h/2,w,h);
+  gx.globalAlpha=a;
+  if(out||big){gx.strokeStyle=out?'#fff':CAT_COLORS[bn.book.cat];gx.lineWidth=1.5;gx.strokeRect(s.x-w/2,s.y-h/2,w,h);}
+  gx.globalAlpha=1;
+  return w/2;
+}
+
 function drawGraph(){
+  const near=focusedCat?1:Math.max(0,Math.min(1,(zoom-1.35)/0.45));
+  coverAmount=calm?near:coverAmount+(near-coverAmount)*0.12;
+  if(coverAmount<0.01)coverAmount=0;
   gx.clearRect(0,0,W,H);
   const connected=new Set(hoveredBook?getConnectedBooks(hoveredBook):[]);
 
@@ -417,13 +475,14 @@ function drawGraph(){
 
   // ── BOOK NODES ──
   const labels=[];
-  filteredBooks.forEach(bn=>{
+  // the hovered book is drawn last, so nothing covers it
+  [...filteredBooks].sort((a,b)=>(a===hoveredBook)-(b===hoveredBook)).forEach(bn=>{
     const s=w2s(bn.x,bn.y);
     if(s.x<-40||s.x>W+40||s.y<-40||s.y>H+40)return;
     const col=CAT_COLORS[bn.book.cat];
     const isHov=hoveredBook===bn,isSel=selectedBook===bn;
     const isConn=!isHov&&connected.has(bn);
-    const r=(isSel?7:isHov?6.5:isConn?5:4)*Math.max(0.8,Math.min(zoom*1.1,2));
+    let r=(isSel?7:isHov?6.5:isConn?5:4)*Math.max(0.8,Math.min(zoom*1.1,2));
     const al=isHov||isSel?1:isConn?0.9:(hoveredBook?0.3:0.9);
     if(isHov||isSel||isConn){
       const g=gx.createRadialGradient(s.x,s.y,0,s.x,s.y,r*5);
@@ -434,10 +493,11 @@ function drawGraph(){
     gx.beginPath();gx.arc(s.x,s.y,r,0,Math.PI*2);
     if(getStatus(bn.book)){gx.fillStyle='#000';gx.fill();gx.strokeStyle=hexA(col,al);gx.lineWidth=1.6;gx.stroke();}
     else{gx.fillStyle=hexA(col,al);gx.fill();}
-    if(isSel){gx.strokeStyle=col;gx.lineWidth=1.5;gx.beginPath();gx.arc(s.x,s.y,r+5,0,Math.PI*2);gx.stroke();}
+    if(coverAmount)r=drawCover(bn,s,hoveredBook&&!isHov&&!isConn?0.35:1,isHov||isSel)||r;
+    else if(isSel){gx.strokeStyle=col;gx.lineWidth=1.5;gx.beginPath();gx.arc(s.x,s.y,r+5,0,Math.PI*2);gx.stroke();}
 
     // Label on hover
-    if(isHov||isSel){
+    if(isHov){
       gx.font=`13px 'Courier New',monospace`;gx.textAlign='left';
       const lbl=bn.book.title;
       const tw=gx.measureText(lbl).width;
@@ -446,7 +506,7 @@ function drawGraph(){
       gx.fillStyle='#fff';gx.fillText(lbl,lx,ly);});
     }
     // Show connected book titles on hover
-    if(isConn&&hoveredBook){
+    if(isConn&&hoveredBook&&!coverAmount){
       const lbl=bn.book.title.slice(0,25)+(bn.book.title.length>25?'…':'');
       gx.font=`12px 'Courier New',monospace`;gx.textAlign='left';
       const tw=gx.measureText(lbl).width;
@@ -519,23 +579,9 @@ function drawCursor(){
       ux.beginPath();ux.moveTo(mouseX,mouseY);ux.lineTo(c.s.x,c.s.y);ux.stroke();
     });
     // Hover detection
-    const wm=s2w(mouseX,mouseY);const HR=14/zoom;
-    let bestBook=null,bd=Infinity;
-    bookNodes.forEach(bn=>{
-      const ok=!focusedCat||bn.book.cat===focusedCat;
-      if(!ok)return;
-      const d=Math.hypot(bn.x-wm.x,bn.y-wm.y);
-      if(d<HR&&d<bd){bd=d;bestBook=bn;}
-    });
-    hoveredBook=bestBook;
-    let bestCat=null,bcd=Infinity;
-    catNodes.forEach(cn=>{
-      const ok=!focusedCat||cn.cat===focusedCat;
-      if(!ok)return;
-      const d=Math.hypot(cn.x-wm.x,cn.y-wm.y);
-      if(d<18/zoom&&d<bcd){bcd=d;bestCat=cn.id;}
-    });
-    hoveredCat=bestCat;
+    const hit=pick(mouseX,mouseY,14);
+    hoveredBook=hit&&hit.isBook?hit:null;
+    hoveredCat=hit&&hit.isCat?hit.id:null;
   }
   // Cursor dot
   ux.fillStyle='rgba(255,255,255,0.9)';
@@ -585,7 +631,12 @@ function pick(x,y,reach){
   const test=(n,bonus)=>{const s=w2s(n.x,n.y),d=Math.hypot(s.x-x,s.y-y)-bonus;if(d<bd){bd=d;best=n;}};
   if(!focusedCat)test(centerNode,8);
   catNodes.forEach(n=>{if(!focusedCat||n.cat===focusedCat)test(n,6);});
-  bookNodes.forEach(n=>{if(!focusedCat||n.book.cat===focusedCat)test(n,0);});
+  bookNodes.forEach(n=>{
+    if(focusedCat&&n.book.cat!==focusedCat)return;
+    const c=coverBox(n);
+    if(c){const s=w2s(n.x,n.y),dx=Math.abs(s.x-x),dy=Math.abs(s.y-y);if(dx<c.w/2&&dy<c.h/2){const d=Math.hypot(dx,dy)-1000;if(d<bd){bd=d;best=n;}}}
+    else test(n,0);
+  });
   return best;
 }
 gc.addEventListener('pointerdown',e=>{
@@ -695,6 +746,14 @@ function openBook(bn){
   const dot=document.createElement('span');dot.className='ddot';dot.style.background=CAT_COLORS[b.cat];
   $('dcI').replaceChildren(dot,`${b.id} of ${N}`);
   $('dcT').textContent=b.title;
+  const pics=[b.cover,...(b.pages||[])].filter(Boolean);
+  $('dcPics').replaceChildren(...pics.map((p,i)=>{
+    const im=new Image();im.alt=p===b.cover?`cover of ${b.title}`:`page from ${b.title}`;
+    im.onerror=()=>{im.remove();if(p===b.cover)$('dcCredit').hidden=true;if(!$('dcPics').children.length)$('dcPics').hidden=true;};
+    im.src=photoUrl(p,'L');return im;
+  }));
+  $('dcPics').hidden=!pics.length;$('dcPics').scrollLeft=0;$('dcPics').tabIndex=pics.length>1?0:-1;
+  $('dcCredit').hidden=typeof b.cover!=='number';
   $('dcA').textContent=b.author==='N/A'?'':b.author;
   $('dcC').textContent=`${b.cat}, ${b.sub}`;
   $('dcG').textContent=b.tags;
