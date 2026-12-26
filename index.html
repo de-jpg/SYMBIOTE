@@ -7,269 +7,131 @@
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Courier New',Courier,monospace;}
-canvas{position:fixed;inset:0;display:block;}
-body{cursor:none;}
-#counter{position:fixed;top:14px;left:14px;font-size:9px;color:rgba(255,255,255,0.18);letter-spacing:0.12em;z-index:10;pointer-events:none;}
-#zoomBtns{position:fixed;top:36px;left:14px;display:flex;flex-direction:column;gap:4px;z-index:10;}
-.zbtn{width:28px;height:28px;background:transparent;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.35);font-size:14px;cursor:none;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:all;transition:border-color 0.2s;}
-.zbtn:hover{border-color:rgba(255,255,255,0.3);}
-#returnBtn{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;background:transparent;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.5);font-family:'Courier New',monospace;font-size:9px;letter-spacing:0.14em;padding:5px 16px;border-radius:1px;cursor:none;pointer-events:all;transition:all 0.2s;}
-#returnBtn:hover{border-color:rgba(255,255,255,0.5);color:rgba(255,255,255,0.85);}
-#siteTitle{position:fixed;bottom:14px;right:14px;font-size:8px;letter-spacing:0.2em;color:rgba(255,255,255,0.1);cursor:none;z-index:10;pointer-events:all;transition:color 0.2s;}
-#siteTitle:hover{color:rgba(255,255,255,0.35);}
-#legend{position:fixed;bottom:14px;left:14px;z-index:10;pointer-events:none;}
-.li{display:flex;align-items:center;gap:5px;margin-bottom:3px;}
-.ld{width:6px;height:6px;border-radius:50%;}
-.ll{font-size:7.5px;color:rgba(255,255,255,0.15);letter-spacing:0.08em;}
-/* DETAIL CARD */
-#detailCard{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.94);width:min(390px,86vw);max-height:80vh;background:rgba(4,4,4,0.97);border:1px solid rgba(255,255,255,0.07);border-radius:2px;padding:28px 24px 20px;z-index:100;overflow-y:auto;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 0.28s,transform 0.28s cubic-bezier(0.4,0,0.2,1);}
-#detailCard.open{opacity:1;pointer-events:all;transform:translate(-50%,-50%) scale(1);}
-.dcc{position:absolute;top:13px;right:15px;background:none;border:none;color:rgba(255,255,255,0.2);font-size:14px;cursor:none;pointer-events:all;}
-.dcc:hover{color:rgba(255,255,255,0.6);}
-.di{font-size:7.5px;color:rgba(255,255,255,0.16);letter-spacing:0.14em;margin-bottom:14px;}
-.ddot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle;}
-.dt{font-size:17px;color:rgba(255,255,255,0.88);font-weight:normal;line-height:1.3;margin-bottom:4px;}
-.dc{font-size:7.5px;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.2);margin-bottom:10px;}
-.da{font-size:10.5px;color:rgba(255,255,255,0.38);margin-bottom:10px;}
-.dtg{font-size:9px;color:rgba(255,255,255,0.3);line-height:1.9;margin-bottom:16px;}
-.drl{margin-bottom:16px;}
-.drlb{font-size:7.5px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.15);margin-bottom:5px;}
-.drt{display:inline-block;font-size:7.5px;color:rgba(255,255,255,0.35);border:1px solid rgba(255,255,255,0.07);padding:2px 7px;border-radius:1px;margin:2px 2px 0 0;cursor:none;pointer-events:all;transition:all 0.15s;}
-.drt:hover{border-color:rgba(255,255,255,0.25);color:rgba(255,255,255,0.7);}
-.dac{display:flex;gap:6px;margin-top:4px;}
-.lbtn{flex:1;background:transparent;border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.45);font-family:'Courier New',monospace;font-size:8.5px;padding:8px;border-radius:1px;cursor:none;letter-spacing:0.1em;pointer-events:all;transition:all 0.2s;}
-.lbtn:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.28);}
-.lbtn.onloan{border-color:rgba(200,60,60,0.28);color:rgba(200,80,80,0.55);}
-@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-3px);}75%{transform:translateX(3px);}}
-.gbtn{flex:1;background:transparent;border:1px solid rgba(255,255,255,0.06);color:rgba(255,255,255,0.22);font-family:'Courier New',monospace;font-size:8.5px;padding:8px;border-radius:1px;text-decoration:none;display:flex;align-items:center;justify-content:center;letter-spacing:0.07em;transition:all 0.2s;}
-.gbtn:hover{border-color:rgba(255,255,255,0.18);color:rgba(255,255,255,0.5);}
-/* SEARCH */
-#searchBox{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:150;display:none;background:rgba(4,4,4,0.97);border:1px solid rgba(255,255,255,0.07);border-radius:2px;padding:18px 20px;width:min(340px,86vw);}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Courier New',Courier,monospace;color:rgba(255,255,255,0.8);}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;}
+#gc{touch-action:none;}
+#uc{z-index:400;pointer-events:none;}
+button,input,a{font-family:inherit;}
+button,a{color:inherit;-webkit-tap-highlight-color:transparent;}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+@media (hover:hover) and (pointer:fine){*{cursor:none !important;}}
+[hidden]{display:none !important;}
+
+/* corners */
+#counter{position:fixed;top:18px;left:18px;font-size:13px;color:rgba(255,255,255,0.65);z-index:10;pointer-events:none;}
+#zoomBtns{position:fixed;top:48px;left:18px;display:flex;flex-direction:column;gap:8px;z-index:10;}
+.zbtn{width:44px;height:44px;background:#000;border:1px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.8);font-size:18px;border-radius:50%;}
+.zbtn:hover{border-color:#fff;color:#fff;}
+#returnBtn{display:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:20;background:#000;border:1px solid rgba(255,255,255,0.45);color:rgba(255,255,255,0.9);font-size:13px;padding:13px 18px;white-space:nowrap;}
+#returnBtn:hover{border-color:#fff;}
+#searchOpen{position:fixed;top:6px;right:6px;z-index:10;background:none;border:none;color:rgba(255,255,255,0.7);font-size:13px;padding:14px 12px;}
+#searchOpen:hover{color:#fff;}
+#siteTitle{position:fixed;bottom:6px;right:6px;font-size:13px;color:rgba(255,255,255,0.6);z-index:10;padding:14px 12px;text-decoration:none;}
+#siteTitle:hover{color:#fff;}
+#legend{position:fixed;bottom:18px;left:18px;z-index:10;pointer-events:none;}
+.li{display:flex;align-items:center;gap:8px;margin-top:4px;}
+.ld{width:8px;height:8px;border-radius:50%;}
+.ld.out{border:1.5px solid rgba(255,255,255,0.75);}
+.ll{font-size:12px;color:rgba(255,255,255,0.65);}
+@media (max-width:600px){#legend .cat{display:none;}#returnBtn{bottom:66px;}}
+
+/* book card, search and loan form share one panel */
+.panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(430px,calc(100vw - 28px));max-height:84vh;max-height:84dvh;overflow-y:auto;overscroll-behavior:contain;background:#050505;border:1px solid rgba(255,255,255,0.22);padding:26px 24px 24px;}
+#detailCard{z-index:100;opacity:0;visibility:hidden;transition:opacity 0.2s;}
+#detailCard.open{opacity:1;visibility:visible;}
+.x{position:absolute;top:6px;right:6px;width:44px;height:44px;background:none;border:none;color:rgba(255,255,255,0.65);font-size:16px;}
+.x:hover{color:#fff;}
+.di{font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:14px;padding-right:36px;}
+.ddot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;}
+.dt{font-size:21px;color:#fff;font-weight:normal;line-height:1.3;margin-bottom:8px;overflow-wrap:break-word;}
+.da{font-size:14px;color:rgba(255,255,255,0.8);margin-bottom:4px;}
+.dc,.dtg{font-size:13px;color:rgba(255,255,255,0.62);line-height:1.6;text-transform:lowercase;}
+.ds{font-size:14px;color:#fff;margin-top:14px;}
+.drl{margin-top:18px;}
+.drlb{font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:6px;}
+.drt{display:inline-block;background:none;font-size:12px;text-align:left;color:rgba(255,255,255,0.75);border:1px solid rgba(255,255,255,0.2);padding:8px 10px;margin:0 6px 6px 0;}
+.drt:hover{border-color:rgba(255,255,255,0.6);color:#fff;}
+.dac{display:flex;gap:10px;margin-top:20px;}
+.btn{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.8);font-size:13px;padding:10px;text-decoration:none;text-align:center;}
+.btn:hover{border-color:#fff;color:#fff;}
+.btn.main{background:#fff;border-color:#fff;color:#000;}
+.btn.main:hover{background:rgba(255,255,255,0.85);}
+.btn:disabled{background:transparent;border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.62);}
+
+#searchBox{z-index:150;display:none;}
 #searchBox.open{display:block;}
-#searchInput{width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.75);font-family:'Courier New',monospace;font-size:13px;padding:6px 2px;outline:none;letter-spacing:0.05em;}
-#searchInput::placeholder{color:rgba(255,255,255,0.18);}
-#searchResults{margin-top:10px;max-height:220px;overflow-y:auto;}
-.sr{padding:6px 4px;font-size:10px;color:rgba(255,255,255,0.5);cursor:none;pointer-events:all;border-bottom:1px solid rgba(255,255,255,0.04);transition:color 0.15s;}
-.sr:hover{color:rgba(255,255,255,0.85);}
-.src{font-size:7.5px;color:rgba(255,255,255,0.22);margin-top:2px;}
-#searchClose{position:absolute;top:10px;right:12px;background:none;border:none;color:rgba(255,255,255,0.2);font-size:13px;cursor:none;pointer-events:all;}
-/* DIM */
-#dim{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,0);pointer-events:none;transition:background 0.3s;}
-#dim.on{background:rgba(0,0,0,0.82);pointer-events:all;}
-/* LOAN */
-#loanModal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.95);align-items:center;justify-content:center;}
-#loanModal.active{display:flex;}
-.lb{background:#040404;border:1px solid rgba(255,255,255,0.06);border-radius:2px;padding:22px 24px;width:min(270px,86vw);}
-.lb h3{font-size:10px;font-weight:normal;color:rgba(255,255,255,0.65);margin-bottom:3px;}
-.lb p{font-size:8px;color:rgba(255,255,255,0.18);margin-bottom:11px;}
-.lb input{width:100%;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.78);font-family:'Courier New',monospace;font-size:12px;padding:8px 10px;border-radius:1px;margin-bottom:5px;outline:none;}
-.lb input:focus{border-color:rgba(255,255,255,0.22);}
-.lb input::placeholder{color:rgba(255,255,255,0.12);}
-.lrb{display:flex;gap:5px;margin-top:6px;}
-.lc1{flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.11);color:rgba(255,255,255,0.62);font-family:'Courier New',monospace;font-size:9px;padding:8px;border-radius:1px;cursor:none;pointer-events:all;}
-.lc2{background:transparent;border:1px solid rgba(255,255,255,0.05);color:rgba(255,255,255,0.18);font-family:'Courier New',monospace;font-size:9px;padding:8px 10px;border-radius:1px;cursor:none;pointer-events:all;}
-.le{font-size:8.5px;color:#804040;margin-top:3px;min-height:11px;}
-/* ADMIN */
-#adminPortal{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.98);align-items:center;justify-content:center;}
-#adminPortal.open{display:flex;}
-#adminIn{background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.55);font-family:'Courier New',monospace;font-size:18px;letter-spacing:0.3em;text-align:center;outline:none;width:120px;padding:5px 0;display:block;margin:8px auto 0;}
-#adminLbl{font-size:7.5px;letter-spacing:0.2em;color:#1a1a1a;text-align:center;}
-#adminErr{font-size:7.5px;color:#804040;text-align:center;margin-top:6px;}
+.field{width:100%;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.45);border-radius:0;color:#fff;font-size:16px;padding:10px 0;outline:none;}
+.field:focus{border-bottom-color:#fff;box-shadow:0 1px 0 #fff;}
+.field::placeholder{color:rgba(255,255,255,0.5);}
+#searchBox .field{width:calc(100% - 30px);}
+#searchResults{margin-top:10px;}
+.sr{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid rgba(255,255,255,0.12);padding:11px 0;font-size:14px;color:rgba(255,255,255,0.85);}
+button.sr:hover{color:#fff;}
+.src{display:block;font-size:12px;color:rgba(255,255,255,0.6);margin-top:3px;text-transform:lowercase;}
+
+#dim{position:fixed;inset:0;z-index:90;background:transparent;pointer-events:none;transition:background 0.25s;}
+#dim.on{background:rgba(0,0,0,0.75);pointer-events:auto;}
+
+#loanModal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.85);}
+#loanModal.active{display:block;}
+#loanModal h2{font-size:17px;font-weight:normal;color:#fff;line-height:1.35;padding-right:34px;}
+#loanModal p{font-size:13px;line-height:1.6;color:rgba(255,255,255,0.7);margin:10px 0 0;}
+#loanModal label{display:block;font-size:13px;color:rgba(255,255,255,0.75);margin-top:18px;}
+.le{font-size:13px;line-height:1.5;color:#ff8f98;margin-top:14px;}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;}}
 </style>
 </head>
 <body>
 <canvas id="gc"></canvas>
 <canvas id="uc"></canvas>
 <div id="counter"></div>
-<div id="zoomBtns"><button class="zbtn" id="zi">+</button><button class="zbtn" id="zo">−</button></div>
-<button id="returnBtn">← return to network</button>
+<div id="zoomBtns"><button class="zbtn" id="zi" aria-label="zoom in">+</button><button class="zbtn" id="zo" aria-label="zoom out">−</button></div>
+<button id="searchOpen">search</button>
+<button id="returnBtn">← back to all books</button>
 <div id="legend"></div>
-<div id="siteTitle">jo's library</div>
+<a id="siteTitle" href="admin.html">jo's library</a>
 <div id="dim"></div>
-<div id="searchBox">
-  <button id="searchClose">✕</button>
-  <input type="text" id="searchInput" placeholder="search titles, authors, tags..."/>
+<div id="searchBox" class="panel" role="dialog" aria-label="search books">
+  <button class="x" id="searchClose" aria-label="close">✕</button>
+  <input class="field" type="text" id="searchInput" placeholder="title, author or subject" aria-label="search books" autocomplete="off"/>
   <div id="searchResults"></div>
 </div>
-<div id="detailCard">
-  <button class="dcc" id="dcClose">✕</button>
+<div id="detailCard" class="panel" role="dialog" aria-labelledby="dcT">
+  <button class="x" id="dcClose" aria-label="close">✕</button>
   <div class="di" id="dcI"></div>
   <div class="dt" id="dcT"></div>
-  <div class="dc" id="dcC"></div>
   <div class="da" id="dcA"></div>
+  <div class="dc" id="dcC"></div>
   <div class="dtg" id="dcG"></div>
+  <div class="ds" id="dcS"></div>
   <div class="drl" id="dcRel"></div>
   <div class="dac">
-    <button class="lbtn" id="loanBtn">loan</button>
-    <a class="gbtn" id="grBtn" href="#" target="_blank" rel="noopener">goodreads ↗</a>
+    <button class="btn main" id="loanBtn">request loan</button>
+    <a class="btn" id="grBtn" href="#" target="_blank" rel="noopener">goodreads ↗</a>
   </div>
 </div>
-<div id="loanModal">
-  <div class="lb">
-    <h3 id="lmTitle"></h3><p>enter code</p>
-    <input type="text" id="codeInput" placeholder="code" style="text-transform:lowercase;letter-spacing:0.12em;"/>
-    <div class="le" id="loanErr"></div>
-    <div class="lrb">
-      <button class="lc1" id="loanConfirm">confirm</button>
-      <button class="lc2" id="loanCancel">cancel</button>
+<div id="loanModal" role="dialog" aria-labelledby="lmTitle">
+  <form class="panel" id="loanForm" novalidate>
+    <button type="button" class="x" id="loanCancel" aria-label="close">✕</button>
+    <h2 id="lmTitle"></h2>
+    <p id="lmNote">jo confirms each request. once it's confirmed, you have 7 days to pick the book up and 14 days to read it.</p>
+    <div id="lmFields">
+      <label for="nameInput">your name</label>
+      <input class="field" type="text" id="nameInput" maxlength="60" autocomplete="name"/>
+      <label for="instaInput">instagram (optional, only jo sees it)</label>
+      <input class="field" type="text" id="instaInput" maxlength="80" placeholder="@" autocapitalize="none" autocomplete="off" spellcheck="false"/>
     </div>
-  </div>
-</div>
-<div id="adminPortal">
-  <div><div id="adminLbl">access code</div>
-  <input type="password" id="adminIn" placeholder="——" autocomplete="off"/>
-  <div id="adminErr"></div></div>
+    <div class="le" id="loanErr" role="alert"></div>
+    <div class="dac"><button type="submit" class="btn main" id="loanConfirm">request loan</button></div>
+  </form>
 </div>
 
+<script src="books.js"></script>
 <script>
 // ── CONFIG ──
-const CODE_NAMES={"z26":"ZACHARY Teh","jx26":"Jenn Xie","yf26":"YueFoong","ysf26":"Youssef El Hakim","sj26":"SJ","jo26":"Josiah","iz26":"Isaac Lim"};
-const VALID_CODES=Object.keys(CODE_NAMES);
 const EMAILJS_PUBLIC="6cQGiB6sXH0jf6gvc";
 const EMAILJS_TEMPLATE="template_vs8ka9l";
 const EMAILJS_SERVICE="service_hjjj54d";
-const LOANS_KEY='jo_archive_loans';
-const _k=[51,48,54,48];const _s=_k.map(c=>String.fromCharCode(c)).join('');
-const CAT_COLORS={"History":"#44dd88","Theory":"#4488ff","Monographs":"#ff4455","Typologies":"#ffcc22","Technical":"#22dddd","Serials":"#cc44ff"};
-const CATS=Object.keys(CAT_COLORS);
-
-// ── BOOKS DATA ──
-const RAW=[
-  {cat:"History",sub:"Crit. history",title:"Topography of Terror",author:"N/A",tags:"Berlin, WWII, Documentation"},
-  {cat:"History",sub:"Urban history",title:"The Seduction of Place",author:"Joseph Rykwert",tags:"Urban history, Civic identity"},
-  {cat:"History",sub:"Crit. history",title:"Modern Architecture: A Critical History",author:"Kenneth Frampton",tags:"Modernism, Regionalism"},
-  {cat:"History",sub:"Crit. history",title:"The Illustrated History of Architecture",author:"N/A",tags:"General survey"},
-  {cat:"History",sub:"Urban history",title:"Design of Cities",author:"Edmund N. Bacon",tags:"Urban design, City planning"},
-  {cat:"History",sub:"Crit. history",title:"The Architecture of the Well-tempered Environment",author:"Reyner Banham",tags:"Environmental engineering, Climate control"},
-  {cat:"History",sub:"Urban history",title:"Paris: The Architecture Guide",author:"Braun Publishing",tags:"Paris, City guide, Topography"},
-  {cat:"History",sub:"Crit. history",title:"100 Years of Architecture",author:"Alan Powers",tags:"20th century, Modernism"},
-  {cat:"Theory",sub:"Urbanism",title:"Cities for a Small Planet",author:"Richard Rogers",tags:"Sustainability, Urban planning"},
-  {cat:"Theory",sub:"Urbanism",title:"Cities for a Small Country",author:"Rogers and Power",tags:"Urban policy, Masterplanning"},
-  {cat:"Theory",sub:"Visual culture",title:"Techniques of the Observer",author:"Jonathan Crary",tags:"Perception, Modernity, Vision"},
-  {cat:"Theory",sub:"Cultural theory",title:"Warped Space",author:"Anthony Vidler",tags:"Psychology, Spatial theory"},
-  {cat:"Theory",sub:"Formal theory",title:"The Mathematics of the Ideal Villa",author:"Colin Rowe",tags:"Proportion, Formalism"},
-  {cat:"Theory",sub:"Phenomenology",title:"Experiencing Architecture",author:"Steen Eiler Rasmussen",tags:"Spatial perception, Light"},
-  {cat:"Theory",sub:"Anthropology",title:"Non-Places",author:"Marc Augé",tags:"Supermodernity, Transit spaces"},
-  {cat:"Theory",sub:"Urbanism",title:"Metis: Urban Cartographies",author:"M. Dorrian, A. Hawker",tags:"Mapping, Urban representation"},
-  {cat:"Theory",sub:"Ornament",title:"Ornament and Crime",author:"Adolf Loos",tags:"Early modernism, Manifestos"},
-  {cat:"Theory",sub:"Visual culture",title:"Privacy and Publicity",author:"Beatriz Colomina",tags:"Media, Domesticity, Gender"},
-  {cat:"Theory",sub:"Visual culture",title:"Aperture 136: Metamorphoses",author:"N/A",tags:"Photography, Digital representation"},
-  {cat:"Theory",sub:"Visual culture",title:"Graphic Design for the 21st Century",author:"C. & P. Fiell",tags:"Typography, Communication"},
-  {cat:"Theory",sub:"Cultural theory",title:"Architecture Theory since 1968",author:"K. Michael Hays (ed)",tags:"Postmodernism, Critical theory"},
-  {cat:"Theory",sub:"Formal theory",title:"The Architecture of Error",author:"Francesca Hughes",tags:"Error, Precision, Technology"},
-  {cat:"Theory",sub:"Urbanism",title:"The Language of Cities",author:"Deyan Sudjic",tags:"Urban planning, Sociology"},
-  {cat:"Theory",sub:"Urbanism",title:"Imagining Cities",author:"Westwood & Williams (eds)",tags:"Sociology, Urban culture, Globalization"},
-  {cat:"Theory",sub:"Formal theory",title:"Understanding Architecture",author:"Conway and Roenisch",tags:"Architectural education, Design principles"},
-  {cat:"Theory",sub:"Cultural theory",title:"Staging History",author:"Kathy Rowland",tags:"Malaysia, Theatre, Performance arts"},
-  {cat:"Theory",sub:"Urbanism",title:"Waterfront Case Studies",author:"Josiah Prince Gomez et al.",tags:"Taizhou, Elmina, Waterfront"},
-  {cat:"Monographs",sub:"Le Corbusier",title:"Towards a New Architecture",author:"Le Corbusier",tags:"Manifestos, Purism"},
-  {cat:"Monographs",sub:"Le Corbusier",title:"Le Corbusier (World of Art)",author:"Kenneth Frampton",tags:"Biography, Career survey"},
-  {cat:"Monographs",sub:"Le Corbusier",title:"Le Corbusier: An Analysis of Form",author:"Geoffrey Baker",tags:"Formal analysis, Diagrams"},
-  {cat:"Monographs",sub:"Le Corbusier",title:"Chandigarh: Forty Years After",author:"N/A",tags:"Civic design, Masterplanning"},
-  {cat:"Monographs",sub:"Mies van der Rohe",title:"Mies van der Rohe",author:"Jean-Louis Cohen",tags:"Modernism, Biography"},
-  {cat:"Monographs",sub:"Mies van der Rohe",title:"Mies van der Rohe at Work",author:"Peter Carter",tags:"Practice, Detailing, Process"},
-  {cat:"Monographs",sub:"Foster / Herzog",title:"Foster and Partners",author:"teNeues",tags:"High-tech, Corporate"},
-  {cat:"Monographs",sub:"Foster / Herzog",title:"Building Tate Modern",author:"R. Moore, R. Ryan",tags:"Adaptive reuse, Museums"},
-  {cat:"Monographs",sub:"Eisenman / FOA",title:"Peter Eisenman: Diagram Diaries",author:"Peter Eisenman",tags:"Deconstructivism"},
-  {cat:"Monographs",sub:"Eisenman / FOA",title:"House VI: The Client's Response",author:"Suzanne Frank",tags:"Residential, Post-occupancy"},
-  {cat:"Monographs",sub:"Eisenman / FOA",title:"The Yokohama Project",author:"Foreign Office Architects",tags:"Parametricism, Infrastructure"},
-  {cat:"Monographs",sub:"Jiricna / Prouvé",title:"Le Pavillon du Centenaire de l'Aluminium",author:"Jean Prouvé",tags:"Prefabrication, Materiality"},
-  {cat:"Monographs",sub:"Jiricna / Prouvé",title:"Eva Jiricna: Design in Exile",author:"Martin Pawley",tags:"Interiors, Staircase design"},
-  {cat:"Monographs",sub:"Other",title:"Architecture Principe",author:"P. Virilio, C. Parent",tags:"Oblique function, Brutalism"},
-  {cat:"Monographs",sub:"Other",title:"Frederick Kiesler 1890–1965",author:"N/A",tags:"Endless house, Avant-garde"},
-  {cat:"Monographs",sub:"Other",title:"Toshiko Mori Architect",author:"Toshiko Mori",tags:"Contemporary practice"},
-  {cat:"Monographs",sub:"UCSI",title:"Exsanguination Engine 00",author:"Josiah Prince Gomez",tags:"Design Studio III, Student portfolio"},
-  {cat:"Monographs",sub:"UCSI",title:"a.design.anthology.",author:"Josiah Prince Gomez",tags:"Design Studio II, Student portfolio"},
-  {cat:"Typologies",sub:"Housing",title:"Accommodating Change (Vol 1)",author:"Hilary French",tags:"Residential innovation"},
-  {cat:"Typologies",sub:"Vernacular",title:"The Traditional Malay House",author:"A.H. Nasir, W.H. Wan Teh",tags:"Timber framing, Climate"},
-  {cat:"Typologies",sub:"Vernacular",title:"Contemporary Asian Architects",author:"N/A",tags:"Modernism in Asia"},
-  {cat:"Typologies",sub:"Vernacular",title:"New London Architecture",author:"Kenneth Powell",tags:"Millennial boom, Regeneration"},
-  {cat:"Typologies",sub:"Museums",title:"The Architecture of Museums",author:"N/A",tags:"Curation, Civic monuments"},
-  {cat:"Typologies",sub:"Museums",title:"Contemporary Museums",author:"N/A",tags:"Curation, Civic monuments"},
-  {cat:"Typologies",sub:"Museums",title:"Soane and After: Dulwich Picture Gallery",author:"N/A",tags:"Historicism, Lighting"},
-  {cat:"Typologies",sub:"Transport",title:"Modern Trains and Splendid Stations",author:"Martha Thorne",tags:"Infrastructure, Transit hubs"},
-  {cat:"Typologies",sub:"Transport",title:"Moving People: From Street to Platform",author:"N/A",tags:"Circulation, Crowd flows"},
-  {cat:"Typologies",sub:"Transport",title:"Architecture of Transportation",author:"N/A",tags:"Infrastructure"},
-  {cat:"Typologies",sub:"Minimalism",title:"The Architecture of Minimalism",author:"N/A",tags:"Reduction, Material purity"},
-  {cat:"Typologies",sub:"Housing",title:"The Whole House Book",author:"C. Harris, P. Borer",tags:"Eco-building, Residential"},
-  {cat:"Typologies",sub:"Tall buildings",title:"The Tall Building Artistically Reconsidered",author:"Ada Louise Huxtable",tags:"Skyscrapers, Urban form"},
-  {cat:"Typologies",sub:"Tall buildings",title:"Reaching for the Skies",author:"N/A",tags:"Verticality"},
-  {cat:"Typologies",sub:"Vernacular",title:"Vision: 50 Years of British Creativity",author:"N/A",tags:"Multidisciplinary design"},
-  {cat:"Typologies",sub:"Materials",title:"Light in Architecture",author:"N/A",tags:"Daylighting, Atmosphere"},
-  {cat:"Typologies",sub:"Materials",title:"Elements of Architecture",author:"N/A",tags:"Components, Typologies"},
-  {cat:"Typologies",sub:"Materials",title:"Colour in Architecture",author:"N/A",tags:"Polychromy, Perception"},
-  {cat:"Typologies",sub:"Materials",title:"Architecture in Process",author:"N/A",tags:"Methodology, Sketches"},
-  {cat:"Typologies",sub:"Vernacular",title:"New Architects 2",author:"N/A",tags:"Emerging practices"},
-  {cat:"Typologies",sub:"Tall buildings",title:"Skyscrapers",author:"David Bennett",tags:"High-rise architecture, Structural design"},
-  {cat:"Typologies",sub:"Housing",title:"Small Houses",author:"Claudia Hildner",tags:"Compact living, Residential"},
-  {cat:"Typologies",sub:"Housing",title:"500 Tricks: Houses & Apartments Under 1000sqft",author:"Page One",tags:"Interior design, Small spaces"},
-  {cat:"Typologies",sub:"Vernacular",title:"The Tropical Malaysian House 1",author:"Robert Powell",tags:"Tropical architecture, Climate responsive"},
-  {cat:"Typologies",sub:"Crit. history",title:"Atlas of World Architecture",author:"Braun Publishing",tags:"Global survey, Contemporary architecture"},
-  {cat:"Typologies",sub:"UCSI",title:"Invisible Dwellings",author:"Sidhu, Mahazir, Ramli",tags:"Design Studio 01, Invisible Cities"},
-  {cat:"Technical",sub:"Building skins",title:"in DETAIL: Building Skins",author:"N/A",tags:"Facades, Cladding, Envelopes"},
-  {cat:"Technical",sub:"Materials",title:"DETAIL 2003: Bauen mit Beton",author:"N/A",tags:"Concrete, Tectonics"},
-  {cat:"Technical",sub:"Contracts",title:"Understanding JCT Contracts",author:"David Chappell",tags:"Legal, Administration"},
-  {cat:"Technical",sub:"Solar",title:"Solar Energy and Housing Design Vol 1",author:"N/A",tags:"Sustainability, Case studies"},
-  {cat:"Technical",sub:"Solar",title:"Solar Energy and Housing Design Vol 2",author:"N/A",tags:"Sustainability, Case studies"},
-  {cat:"Technical",sub:"Structures",title:"Underpinning",author:"Bullivant, Bradbury",tags:"Foundations, Engineering"},
-  {cat:"Technical",sub:"Structures",title:"Raumplan versus Plan Libre",author:"N/A",tags:"Spatial organisation, Tectonics"},
-  {cat:"Technical",sub:"Structures",title:"Foundation Design and Construction",author:"M.J. Tomlinson",tags:"Geotechnical engineering, Foundations"},
-  {cat:"Technical",sub:"Reference",title:"Neufert Architects' Data",author:"Ernst Neufert",tags:"Design standards, Spatial requirements"},
-  {cat:"Technical",sub:"Practice",title:"The Architect in Practice",author:"Chappell & Willis",tags:"Professional practice, Construction law"},
-  {cat:"Technical",sub:"Visual",title:"Drawing Made Easy: Landscapes in Colored Pencil",author:"Eileen Sorg",tags:"Drawing, Technique"},
-  {cat:"Serials",sub:"Europan",title:"Europan Vol 5",author:"N/A",tags:"Competitions, Housing"},
-  {cat:"Serials",sub:"Europan",title:"Europan Vol 6",author:"N/A",tags:"Competitions, Housing"},
-  {cat:"Serials",sub:"AA",title:"AA Projects Review 99/00",author:"N/A",tags:"Student work, Pedagogy"},
-  {cat:"Serials",sub:"AA",title:"AA Projects Review 00/01",author:"N/A",tags:"Student work, Pedagogy"},
-  {cat:"Serials",sub:"AA",title:"AA Prospectus 01/02",author:"N/A",tags:"Curriculum, Pedagogy"},
-  {cat:"Serials",sub:"AA",title:"AA Prospectus 03/04",author:"N/A",tags:"Curriculum, Pedagogy"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 35",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 38",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 39",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 40",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 40 (copy 2)",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 41",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 42",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 43",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 44",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 45/46",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 47",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 48",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 49",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA Files",title:"AA Files 50",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"El Croquis",title:"El Croquis 72[II]",author:"N/A",tags:"Contemporary practice"},
-  {cat:"Serials",sub:"El Croquis",title:"El Croquis 99",author:"N/A",tags:"SANAA, Japanese minimalism"},
-  {cat:"Serials",sub:"El Croquis",title:"El Croquis 102",author:"N/A",tags:"Contemporary practice"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (17 Feb 2005)",author:"N/A",tags:"Cargo Fleet Houses"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (27 Jan 2005)",author:"N/A",tags:"Small Projects 2"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (9 Jan 2003)",author:"N/A",tags:"Small Projects Part 1"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (17 Jun 1999)",author:"N/A",tags:"Industry news"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (28 Oct 2004)",author:"N/A",tags:"Paul Rudolph Townhouse"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (17 May 2001)",author:"N/A",tags:"Industry news"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (21 Dec 2000)",author:"N/A",tags:"Industry news"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (8 Jan 2004)",author:"N/A",tags:"Icons Versus Context"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (16 Jan 2003)",author:"N/A",tags:"Small Projects Part 2"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (25 Nov 1999)",author:"N/A",tags:"Industry news"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (20 Jan 2005)",author:"N/A",tags:"Small Projects 1"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (15 Jul 2004)",author:"N/A",tags:"Kindersley Centre"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architects' Journal (2 Nov 2000)",author:"N/A",tags:"Industry news"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architectural Review 1210",author:"N/A",tags:"Criticism, Global projects"},
-  {cat:"Serials",sub:"AJ/AR",title:"Architectural Review 1274",author:"N/A",tags:"Criticism, Global projects"},
-  {cat:"Serials",sub:"Blueprint",title:"Blueprint N. 215",author:"N/A",tags:"Design culture"},
-  {cat:"Serials",sub:"Blueprint",title:"Blueprint N. 233",author:"N/A",tags:"Design culture"},
-  {cat:"Serials",sub:"AA",title:"AAQuarterly vol 12 no 4 (1980)",author:"N/A",tags:"Academia, Discourse"},
-  {cat:"Serials",sub:"AA",title:"Untitled AA Zine / Booklet",author:"N/A",tags:"Ephemera"},
-  {cat:"Serials",sub:"Other",title:"GA Houses 66",author:"N/A",tags:"Residential typologies"},
-  {cat:"Serials",sub:"Other",title:"Daidalos 75",author:"N/A",tags:"Theory, Art, Culture"},
-  {cat:"Serials",sub:"Other",title:"XII Prophecies for XXI Century",author:"N/A",tags:"Futures, Speculation"},
-  {cat:"Serials",sub:"Other",title:"Architektura & Biznes 12|2005",author:"N/A",tags:"Polish architecture"},
-  {cat:"Serials",sub:"Other",title:"Architektura Stowacji",author:"N/A",tags:"Slovakian architecture"},
-  {cat:"Serials",sub:"Other",title:"PAM Awards 2020",author:"PAM",tags:"Malaysian architecture, Awards"},
-  {cat:"Serials",sub:"Other",title:"CA 24: A Community Architecture Magazine",author:"UCSI / SABE",tags:"Community architecture, Student publication"},
-];
-const BOOKS=RAW.map((b,i)=>({id:i+1,...b}));
-const N=BOOKS.length;
 
 // ── CANVAS ──
 const gc=document.getElementById('gc');
@@ -277,13 +139,20 @@ const uc=document.getElementById('uc');
 const gx=gc.getContext('2d');
 const ux=uc.getContext('2d');
 let W,H;
-function resize(){W=gc.width=uc.width=window.innerWidth;H=gc.height=uc.height=window.innerHeight;}
-window.addEventListener('resize',()=>{resize();if(!introActive)buildLayout();});
+const calm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+function resize(){
+  const d=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth;H=window.innerHeight;
+  [gc,uc].forEach(c=>{c.width=W*d;c.height=H*d;c.getContext('2d').setTransform(d,0,0,d,0,0);});
+}
 resize();
+// Zoom that fits the whole network on this screen
+function homeZoom(){return Math.max(0.4,Math.min(1,W/690,H/760));}
 
 // ── CAMERA ──
-let camX=0,camY=0,zoom=1;
-let targetCamX=0,targetCamY=0,targetZoom=1;
+let camX=0,camY=0,zoom=homeZoom();
+let targetCamX=0,targetCamY=0,targetZoom=zoom;
+window.addEventListener('resize',()=>{resize();if(!focusedCat&&Math.hypot(targetCamX,targetCamY)<1)targetZoom=homeZoom();});
 function w2s(wx,wy){return{x:(wx+camX)*zoom+W/2,y:(wy+camY)*zoom+H/2};}
 function s2w(sx,sy){return{x:(sx-W/2)/zoom-camX,y:(sy-H/2)/zoom-camY};}
 
@@ -398,8 +267,8 @@ function buildIntro(){
 
   // JOSIAH letters in center — spread across middle row
   JOSIAH.split('').forEach((ch,i)=>{
-    const col=nameStartCol+i;
-    const sx=marginX+col*spacingX;
+    const gap=Math.min(spacingX,(W-36)/(JL-1));
+    const sx=W/2+(i-(JL-1)/2)*gap;
     const sy=marginY+centerRow*spacingY;
     iName.push({ch,sx,sy,alpha:0,born:i*0.04});
   });
@@ -417,7 +286,7 @@ function drawIntro(){
       if(l.alpha<0.01)return;
       gx.font=`12px 'Courier New',monospace`;
       gx.textAlign='center';
-      gx.fillStyle=`rgba(255,255,255,${l.alpha*0.38})`;
+      gx.fillStyle=`rgba(255,255,255,${l.alpha*0.6})`;
       gx.fillText(l.ch,l.sx,l.sy);
     });
     // JOSIAH name builds in from left
@@ -436,7 +305,7 @@ function drawIntro(){
     // Phase 1: hold all letters for 0.5s then name stays 1s longer
     const bookFade=Math.max(0,Math.min(1,(t-0.3)/0.6));
     iLetters.forEach(l=>{
-      const al=(1-bookFade)*l.alpha*0.38;
+      const al=(1-bookFade)*l.alpha*0.6;
       if(al<0.01)return;
       gx.font=`12px 'Courier New',monospace`;
       gx.textAlign='center';
@@ -463,7 +332,7 @@ function drawIntro(){
       const ts=w2s(tn.x,tn.y);
       const cx=l.sx+(ts.x-l.sx)*ease;
       const cy=l.sy+(ts.y-l.sy)*ease;
-      const letterAl=(1-ease)*0.38;
+      const letterAl=(1-ease)*0.6;
       if(letterAl>0.02){
         gx.font=`${Math.max(12*(1-ease*0.8),4)}px 'Courier New',monospace`;
         gx.textAlign='center';
@@ -480,9 +349,6 @@ function drawIntro(){
     if(ease>=1){introActive=false;}
   }
 
-  // cursor
-  ux.fillStyle='rgba(255,255,255,0.85)';
-  ux.beginPath();ux.arc(mouseX,mouseY,4,0,Math.PI*2);ux.fill();
 }
 
 // ── DRAW GRAPH ──
@@ -505,6 +371,7 @@ function getConnectedBooks(bn){
 
 function drawGraph(){
   gx.clearRect(0,0,W,H);
+  const connected=new Set(hoveredBook?getConnectedBooks(hoveredBook):[]);
 
   const filteredBooks=focusedCat?bookNodes.filter(bn=>bn.book.cat===focusedCat):bookNodes;
   const visibleCatNodes=focusedCat?catNodes.filter(c=>c.cat===focusedCat):catNodes;
@@ -530,9 +397,9 @@ function drawGraph(){
     const sc=w2s(cn.x,cn.y);
     const sb=w2s(bn.x,bn.y);
     const col=CAT_COLORS[bn.book.cat];
-    const isHovConn=hoveredBook&&getConnectedBooks(hoveredBook).includes(bn);
+    const isHovConn=connected.has(bn);
     const isHovSelf=hoveredBook===bn;
-    const al=isHovSelf?0.7:isHovConn?0.5:(hoveredBook?0.04:0.15);
+    const al=isHovSelf?0.7:isHovConn?0.5:(hoveredBook?0.08:0.28);
     const lw=isHovConn||isHovSelf?1.5:0.6;
     const g=gx.createLinearGradient(sc.x,sc.y,sb.x,sb.y);
     g.addColorStop(0,hexA(col,al));g.addColorStop(1,hexA(col,al*0.5));
@@ -549,40 +416,43 @@ function drawGraph(){
   });
 
   // ── BOOK NODES ──
+  const labels=[];
   filteredBooks.forEach(bn=>{
     const s=w2s(bn.x,bn.y);
     if(s.x<-40||s.x>W+40||s.y<-40||s.y>H+40)return;
     const col=CAT_COLORS[bn.book.cat];
     const isHov=hoveredBook===bn,isSel=selectedBook===bn;
-    const isConn=hoveredBook&&!isHov&&getConnectedBooks(hoveredBook).includes(bn);
-    const r=(isSel?7:isHov?6.5:isConn?5:4)*Math.min(zoom*1.1,2);
-    const al=isHov||isSel?1:isConn?0.9:(hoveredBook?0.25:0.75);
+    const isConn=!isHov&&connected.has(bn);
+    const r=(isSel?7:isHov?6.5:isConn?5:4)*Math.max(0.8,Math.min(zoom*1.1,2));
+    const al=isHov||isSel?1:isConn?0.9:(hoveredBook?0.3:0.9);
     if(isHov||isSel||isConn){
       const g=gx.createRadialGradient(s.x,s.y,0,s.x,s.y,r*5);
       g.addColorStop(0,hexA(col,isHov||isSel?0.45:0.2));g.addColorStop(1,'transparent');
       gx.fillStyle=g;gx.beginPath();gx.arc(s.x,s.y,r*5,0,Math.PI*2);gx.fill();
     }
-    gx.fillStyle=hexA(col,al);
-    gx.beginPath();gx.arc(s.x,s.y,r,0,Math.PI*2);gx.fill();
+    // A book that is out is a ring, not a dot
+    gx.beginPath();gx.arc(s.x,s.y,r,0,Math.PI*2);
+    if(getStatus(bn.book)){gx.fillStyle='#000';gx.fill();gx.strokeStyle=hexA(col,al);gx.lineWidth=1.6;gx.stroke();}
+    else{gx.fillStyle=hexA(col,al);gx.fill();}
     if(isSel){gx.strokeStyle=col;gx.lineWidth=1.5;gx.beginPath();gx.arc(s.x,s.y,r+5,0,Math.PI*2);gx.stroke();}
 
     // Label on hover
     if(isHov||isSel){
-      gx.font=`${isSel?11:9.5}px 'Courier New',monospace`;gx.textAlign='left';
+      gx.font=`13px 'Courier New',monospace`;gx.textAlign='left';
       const lbl=bn.book.title;
       const tw=gx.measureText(lbl).width;
-      const lx=s.x+r+5,ly=s.y+4;
-      gx.fillStyle='rgba(0,0,0,0.9)';gx.fillRect(lx-3,ly-11,tw+6,16);
-      gx.fillStyle='rgba(255,255,255,0.9)';gx.fillText(lbl,lx,ly);
+      const lx=Math.max(6,Math.min(s.x+r+6,W-tw-8)),ly=s.y+4;
+      labels.push(()=>{gx.textAlign='left';gx.font=`13px 'Courier New',monospace`;gx.fillStyle='rgba(0,0,0,0.92)';gx.fillRect(lx-4,ly-13,tw+8,19);
+      gx.fillStyle='#fff';gx.fillText(lbl,lx,ly);});
     }
     // Show connected book titles on hover
     if(isConn&&hoveredBook){
       const lbl=bn.book.title.slice(0,25)+(bn.book.title.length>25?'…':'');
-      gx.font=`8.5px 'Courier New',monospace`;gx.textAlign='left';
+      gx.font=`12px 'Courier New',monospace`;gx.textAlign='left';
       const tw=gx.measureText(lbl).width;
       const lx=s.x+r+4,ly=s.y+3;
-      gx.fillStyle='rgba(0,0,0,0.7)';gx.fillRect(lx-2,ly-9,tw+4,13);
-      gx.fillStyle=hexA(col,0.85);gx.fillText(lbl,lx,ly);
+      gx.fillStyle='rgba(0,0,0,0.7)';gx.fillRect(lx-2,ly-11,tw+4,16);
+      gx.fillStyle=col;gx.fillText(lbl,lx,ly);
     }
   });
 
@@ -591,42 +461,48 @@ function drawGraph(){
     const s=w2s(cn.x,cn.y);
     const col=CAT_COLORS[cn.cat];
     const isHov=hoveredCat===cn.id,isFoc=focusedCat===cn.cat;
-    const r=(isFoc?14:isHov?13:10)*Math.min(zoom,1.5);
+    const r=(isFoc?14:isHov?13:10)*Math.max(0.75,Math.min(zoom,1.5));
     const g=gx.createRadialGradient(s.x,s.y,0,s.x,s.y,r*5);
     g.addColorStop(0,hexA(col,isHov||isFoc?0.45:0.25));g.addColorStop(1,'transparent');
     gx.fillStyle=g;gx.beginPath();gx.arc(s.x,s.y,r*5,0,Math.PI*2);gx.fill();
     gx.fillStyle=col;gx.beginPath();gx.arc(s.x,s.y,r,0,Math.PI*2);gx.fill();
     // Label
-    gx.font=`bold ${Math.round(10*Math.min(zoom,1.4))}px 'Courier New',monospace`;
+    gx.font=`bold ${Math.round(13*Math.max(0.93,Math.min(zoom,1.2)))}px 'Courier New',monospace`;
     gx.textAlign='center';
-    gx.fillStyle=isHov||isFoc?'rgba(255,255,255,0.92)':'rgba(255,255,255,0.5)';
-    gx.fillText(isFoc?'↩ return':cn.label,s.x,s.y-r-8);
+    gx.fillStyle=isHov||isFoc?'#fff':'rgba(255,255,255,0.85)';
+    gx.fillText(cn.label,s.x,s.y-r-8);
   });
 
   // ── CENTER NODE ──
   if(!focusedCat){
     const sc=w2s(centerNode.x,centerNode.y);
-    const r=12*Math.min(zoom,1.5);
+    const r=12*Math.max(0.8,Math.min(zoom,1.5));
     const g=gx.createRadialGradient(sc.x,sc.y,0,sc.x,sc.y,r*4);
     g.addColorStop(0,'rgba(255,255,255,0.3)');g.addColorStop(1,'transparent');
     gx.fillStyle=g;gx.beginPath();gx.arc(sc.x,sc.y,r*4,0,Math.PI*2);gx.fill();
     gx.fillStyle='rgba(255,255,255,0.85)';
     gx.beginPath();gx.arc(sc.x,sc.y,r,0,Math.PI*2);gx.fill();
-    gx.font=`9px 'Courier New',monospace`;gx.textAlign='center';
-    gx.fillStyle='rgba(255,255,255,0.45)';
+    gx.font=`13px 'Courier New',monospace`;gx.textAlign='center';
+    gx.fillStyle='rgba(255,255,255,0.85)';
     gx.fillText('search',sc.x,sc.y+r+14);
   }
 
-  document.getElementById('counter').textContent=focusedCat?`${filteredBooks.length} / ${N} — ${focusedCat.toLowerCase()}`:`${N} / jo's library`;
+  labels.forEach(f=>f());
+
+  document.getElementById('counter').textContent=focusedCat?`${filteredBooks.length} of ${N} books`:`${N} books`;
 }
 
 // ── CURSOR + UI CANVAS ──
 let mouseX=W/2,mouseY=H/2;
-window.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY;});
+let mouseOn=false; // true only for a real mouse, never for touch
+window.addEventListener('pointermove',e=>{mouseOn=e.pointerType==='mouse'&&matchMedia('(any-hover:hover)').matches;mouseX=e.clientX;mouseY=e.clientY;});
 
 function drawCursor(){
   ux.clearRect(0,0,W,H);
-  if(!introActive){
+  if(!mouseOn){hoveredBook=null;hoveredCat=null;return;}
+  const panelOpen=document.getElementById('dim').classList.contains('on');
+  if(panelOpen){hoveredBook=null;hoveredCat=null;}
+  if(!introActive&&!panelOpen){
     // Lines to nearest 5 dots
     const REACH=140,COUNT=5;
     const all=focusedCat?bookNodes.filter(bn=>bn.book.cat===focusedCat):bookNodes;
@@ -638,7 +514,7 @@ function drawCursor(){
     });
     cands.sort((a,b)=>a.d-b.d);
     cands.slice(0,COUNT).forEach(c=>{
-      ux.strokeStyle=`rgba(255,255,255,${0.18*(1-c.d/REACH)})`;
+      ux.strokeStyle=`rgba(255,255,255,${0.5*(1-c.d/REACH)})`;
       ux.lineWidth=0.5;
       ux.beginPath();ux.moveTo(mouseX,mouseY);ux.lineTo(c.s.x,c.s.y);ux.stroke();
     });
@@ -664,8 +540,8 @@ function drawCursor(){
   // Cursor dot
   ux.fillStyle='rgba(255,255,255,0.9)';
   ux.beginPath();ux.arc(mouseX,mouseY,4,0,Math.PI*2);ux.fill();
-  ux.strokeStyle='rgba(255,255,255,0.22)';ux.lineWidth=0.8;
-  ux.beginPath();ux.arc(mouseX,mouseY,7,0,Math.PI*2);ux.stroke();
+  ux.strokeStyle='rgba(0,0,0,0.8)';ux.lineWidth=1.5;
+  ux.beginPath();ux.arc(mouseX,mouseY,5,0,Math.PI*2);ux.stroke();
 }
 
 // ── LOOP ──
@@ -678,6 +554,7 @@ function loop(){
     drawIntro();
   } else {
     // Lerp camera
+    if(calm){camX=targetCamX;camY=targetCamY;zoom=targetZoom;}
     camX+=(targetCamX-camX)*0.08;
     camY+=(targetCamY-camY)*0.08;
     zoom+=(targetZoom-zoom)*0.06;
@@ -690,50 +567,73 @@ function loop(){
 }
 
 buildIntro();
-loop();
+if(calm){introActive=false;for(let i=0;i<300;i++)simulate();simStep=800;}
+requestAnimationFrame(loop);
 
 // ── INTERACTION ──
-let isDrag=false,lastMX2=0,lastMY2=0,dragMoved=false;
-uc.addEventListener('mousedown',e=>{isDrag=true;lastMX2=e.clientX;lastMY2=e.clientY;dragMoved=false;});
-gc.addEventListener('mousedown',e=>{isDrag=true;lastMX2=e.clientX;lastMY2=e.clientY;dragMoved=false;});
-window.addEventListener('mousemove',e=>{
-  if(isDrag){
-    const dx=e.clientX-lastMX2,dy=e.clientY-lastMY2;
-    targetCamX+=dx/zoom;targetCamY+=dy/zoom;
-    lastMX2=e.clientX;lastMY2=e.clientY;
-    if(Math.abs(dx)+Math.abs(dy)>3)dragMoved=true;
+const pointers=new Map();
+let moved=0,pinched=false;
+function zoomAt(x,y,z){ // keep the point under (x,y) still while zooming
+  z=Math.max(0.3,Math.min(8,z));
+  const wx=(x-W/2)/targetZoom-targetCamX,wy=(y-H/2)/targetZoom-targetCamY;
+  targetZoom=z;
+  targetCamX=(x-W/2)/z-wx;targetCamY=(y-H/2)/z-wy;
+}
+function follow(){camX=targetCamX;camY=targetCamY;zoom=targetZoom;}
+function pick(x,y,reach){
+  let best=null,bd=reach;
+  const test=(n,bonus)=>{const s=w2s(n.x,n.y),d=Math.hypot(s.x-x,s.y-y)-bonus;if(d<bd){bd=d;best=n;}};
+  if(!focusedCat)test(centerNode,8);
+  catNodes.forEach(n=>{if(!focusedCat||n.cat===focusedCat)test(n,6);});
+  bookNodes.forEach(n=>{if(!focusedCat||n.book.cat===focusedCat)test(n,0);});
+  return best;
+}
+gc.addEventListener('pointerdown',e=>{
+  if(introActive||e.button>0)return;
+  gc.setPointerCapture(e.pointerId);
+  if(!pointers.size){moved=0;pinched=false;}
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size>1)pinched=true;
+});
+gc.addEventListener('pointermove',e=>{
+  const p=pointers.get(e.pointerId);if(!p)return;
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(pointers.size===1){
+    moved+=Math.hypot(dx,dy);
+    if(moved>6){targetCamX+=dx/zoom;targetCamY+=dy/zoom;}
+    p.x=e.clientX;p.y=e.clientY;
+  }else if(pointers.size===2){
+    const o=[...pointers].find(([id])=>id!==e.pointerId)[1];
+    const before=Math.hypot(p.x-o.x,p.y-o.y);
+    p.x=e.clientX;p.y=e.clientY;
+    const after=Math.hypot(p.x-o.x,p.y-o.y);
+    targetCamX+=dx/2/targetZoom;targetCamY+=dy/2/targetZoom;
+    if(before>0)zoomAt((p.x+o.x)/2,(p.y+o.y)/2,targetZoom*after/before);
+    follow();
   }
 });
-window.addEventListener('mouseup',e=>{
-  if(!isDrag)return;isDrag=false;
-  if(dragMoved){dragMoved=false;return;}
-  // Click center node
-  const wm=s2w(e.clientX,e.clientY);
-  if(!focusedCat&&Math.hypot(centerNode.x-wm.x,centerNode.y-wm.y)<18/zoom){openSearch();return;}
-  // Click cat node
-  for(const cn of catNodes){
-    if(Math.hypot(cn.x-wm.x,cn.y-wm.y)<18/zoom){
-      if(focusedCat===cn.cat){returnToFull();}
-      else{focusCat(cn.cat);}
-      return;
-    }
+function lift(e){
+  if(!pointers.delete(e.pointerId)||e.type==='pointercancel')return;
+  if(pointers.size||pinched||moved>6)return;
+  const n=pick(e.clientX,e.clientY,e.pointerType==='mouse'?14:24);
+  if(!n)return;
+  if(n.isCenter)openSearch();
+  else if(n.isCat)focusedCat===n.cat?returnToFull():focusCat(n.cat);
+  else openBook(n);
+}
+gc.addEventListener('pointerup',lift);
+gc.addEventListener('pointercancel',lift);
+gc.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,targetZoom*(e.deltaY<0?1.12:0.9));},{passive:false});
+document.getElementById('zi').onclick=()=>zoomAt(W/2,H/2,targetZoom*1.25);
+document.getElementById('zo').onclick=()=>zoomAt(W/2,H/2,targetZoom/1.25);
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(document.getElementById('loanModal').classList.contains('active'))closeLoan();
+    else if(document.getElementById('dim').classList.contains('on')){closeSearch();closeCard();}
+    else if(focusedCat)returnToFull();
   }
-  // Click book node
-  if(hoveredBook){openBook(hoveredBook);return;}
-  // Click elsewhere: close card
-  if(document.getElementById('detailCard').classList.contains('open'))closeCard();
-  dragMoved=false;
+  if(e.key==='/'&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();closeCard();openSearch();}
 });
-window.addEventListener('wheel',e=>{
-  e.preventDefault();
-  const f=e.deltaY<0?1.12:0.9;
-  const wx=(e.clientX-W/2)/zoom-camX,wy=(e.clientY-H/2)/zoom-camY;
-  targetZoom=Math.max(0.15,Math.min(8,targetZoom*f));
-  targetCamX=(e.clientX-W/2)/targetZoom-wx;
-  targetCamY=(e.clientY-H/2)/targetZoom-wy;
-},{passive:false});
-document.getElementById('zi').onclick=()=>targetZoom=Math.min(8,targetZoom*1.25);
-document.getElementById('zo').onclick=()=>targetZoom=Math.max(0.15,targetZoom/1.25);
 
 // ── FOCUS CAT ──
 function focusCat(cat){
@@ -748,128 +648,153 @@ function focusCat(cat){
     bn.x=cn.x+Math.cos(a)*r;bn.y=cn.y+Math.sin(a)*r;bn.vx=0;bn.vy=0;
   });
   // Zoom to this cat
-  targetCamX=-cn.x;targetCamY=-cn.y;targetZoom=1.8;
+  targetCamX=-cn.x;targetCamY=-cn.y;targetZoom=Math.min(1.8,Math.min(W,H)/360);
   document.getElementById('returnBtn').style.display='block';
   simStep=0;
 }
 
 function returnToFull(){
   focusedCat=null;
-  targetCamX=0;targetCamY=0;targetZoom=1;
+  targetCamX=0;targetCamY=0;targetZoom=homeZoom();
   document.getElementById('returnBtn').style.display='none';
   closeCard();
 }
 document.getElementById('returnBtn').onclick=returnToFull;
 
-// Touch
-let tSX=0,tSY=0,tD=false;
-uc.addEventListener('touchstart',e=>{tSX=e.touches[0].clientX;tSY=e.touches[0].clientY;tD=false;lastMX2=tSX;lastMY2=tSY;},{passive:true});
-uc.addEventListener('touchmove',e=>{const dx=e.touches[0].clientX-lastMX2,dy=e.touches[0].clientY-lastMY2;targetCamX+=dx/zoom;targetCamY+=dy/zoom;lastMX2=e.touches[0].clientX;lastMY2=e.touches[0].clientY;tD=true;mouseX=lastMX2;mouseY=lastMY2;},{passive:true});
-uc.addEventListener('touchend',e=>{
-  if(!tD){
-    const t=e.changedTouches[0],wm=s2w(t.clientX,t.clientY);
-    if(!focusedCat&&Math.hypot(centerNode.x-wm.x,centerNode.y-wm.y)<18/zoom){openSearch();return;}
-    for(const cn of catNodes){if(Math.hypot(cn.x-wm.x,cn.y-wm.y)<18/zoom){focusedCat===cn.cat?returnToFull():focusCat(cn.cat);return;}}
-    for(const bn of bookNodes){const ok=!focusedCat||bn.book.cat===focusedCat;if(ok&&Math.hypot(bn.x-wm.x,bn.y-wm.y)<14/zoom){openBook(bn);return;}}
-  }
-});
+// ── LOAN STATUS ──
+// Shared status comes from Firestore: book key -> {state:'reserved'|'onloan', until:Date}
+let statuses=new Map(),statusAt=0;
+const requested=new Set(); // sent from this page
+function getStatus(b){
+  const st=statuses.get(b.key);
+  if(!st||(st.state==='reserved'&&st.until<new Date()))return null; // unclaimed reservations lapse
+  return st;
+}
+async function refreshStatuses(){
+  if(!window.loans||Date.now()-statusAt<20000)return;
+  statusAt=Date.now();
+  try{statuses=await window.loans.statuses();if(currentBook)paintStatus();}
+  catch(e){statusAt=0;console.error('loan status:',e);}
+}
+window.addEventListener('loans-ready',refreshStatuses);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStatuses();});
 
-// ── BOOK DETAIL ──
-let currentBookId=null;const sessionLoans={};
-function loadLoans(){try{return JSON.parse(localStorage.getItem(LOANS_KEY)||'[]');}catch{return[];}}
-function isOnLoan(title){return loadLoans().some(l=>{const due=new Date(l.date);due.setDate(due.getDate()+14);const now=new Date();now.setHours(0,0,0,0);due.setHours(0,0,0,0);return l.title===title&&Math.round((due-now)/86400000)>0;});}
-
+// ── BOOK CARD ──
+const $=id=>document.getElementById(id);
+let currentBook=null;
+function paintStatus(){
+  const b=currentBook,st=getStatus(b),lb=$('loanBtn');
+  const day=st&&st.until.toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+  const late=st&&st.state==='onloan'&&st.until<new Date();
+  $('dcS').textContent=!st?'':st.state==='reserved'?'reserved':late?`on loan, was due back ${day}`:`on loan, back ${day}`;
+  lb.disabled=!!st||requested.has(b.key);
+  lb.textContent=st?(st.state==='reserved'?'reserved':'on loan'):requested.has(b.key)?'request sent':'request loan';
+}
 function openBook(bn){
-  const b=bn.book;selectedBook=bn;currentBookId=b.id;
-  document.getElementById('dcI').innerHTML=`<span class="ddot" style="background:${CAT_COLORS[b.cat]}"></span>${b.id} / ${N}`;
-  document.getElementById('dcT').textContent=b.title;
-  document.getElementById('dcC').textContent=`${b.cat} · ${b.sub}`;
-  document.getElementById('dcA').textContent=b.author==='N/A'?'':b.author;
-  document.getElementById('dcG').textContent=b.tags;
-  const connected=getConnectedBooks(bn).slice(0,6);
-  const rw=document.getElementById('dcRel');
-  rw.innerHTML=`<div class="drlb">${connected.length?'connected books':''}</div>`;
-  connected.forEach(r=>{const t=document.createElement('span');t.className='drt';t.textContent=r.book.title.slice(0,30);t.onclick=()=>{const nb=bookNodes.find(x=>x===r);if(nb)openBook(nb);};rw.appendChild(t);});
-  const lb=document.getElementById('loanBtn');
-  const onLoan=isOnLoan(b.title)||sessionLoans[b.id];
-  lb.textContent=onLoan?'on loan':'loan';lb.className=onLoan?'lbtn onloan':'lbtn';lb.disabled=!!onLoan;
-  const q=encodeURIComponent(b.title+' '+(b.author==='N/A'?'':b.author));
-  document.getElementById('grBtn').href=`https://www.goodreads.com/search?q=${q}`;
-  document.getElementById('lmTitle').textContent=b.title;
+  const b=bn.book;selectedBook=bn;currentBook=b;
+  const dot=document.createElement('span');dot.className='ddot';dot.style.background=CAT_COLORS[b.cat];
+  $('dcI').replaceChildren(dot,`${b.id} of ${N}`);
+  $('dcT').textContent=b.title;
+  $('dcA').textContent=b.author==='N/A'?'':b.author;
+  $('dcC').textContent=`${b.cat}, ${b.sub}`;
+  $('dcG').textContent=b.tags;
+  const near=getConnectedBooks(bn).slice(0,6),rel=$('dcRel');
+  rel.replaceChildren();
+  if(near.length){
+    const h=document.createElement('div');h.className='drlb';h.textContent='connected books';rel.appendChild(h);
+    near.forEach(r=>{const t=document.createElement('button');t.className='drt';t.textContent=r.book.title;t.onclick=()=>openBook(r);rel.appendChild(t);});
+  }
+  paintStatus();
+  $('grBtn').href='https://www.goodreads.com/search?q='+encodeURIComponent(b.title+' '+(b.author==='N/A'?'':b.author));
   targetCamX=-bn.x;targetCamY=-bn.y;
-  document.getElementById('dim').classList.add('on');
-  document.getElementById('detailCard').classList.add('open');
+  $('dim').classList.add('on');$('detailCard').classList.add('open');$('detailCard').scrollTop=0;
+  refreshStatuses();
 }
 function closeCard(){
-  document.getElementById('detailCard').classList.remove('open');
-  document.getElementById('dim').classList.remove('on');
-  selectedBook=null;currentBookId=null;
+  $('detailCard').classList.remove('open');$('dim').classList.remove('on');
+  selectedBook=null;currentBook=null;
 }
-document.getElementById('dcClose').onclick=closeCard;
-document.getElementById('dim').onclick=e=>{if(e.target===document.getElementById('dim'))closeCard();};
+$('dcClose').onclick=closeCard;
+$('dim').onclick=()=>{closeSearch();closeCard();};
 
-// ── LOAN ──
-document.getElementById('loanBtn').onclick=()=>{if(document.getElementById('loanBtn').disabled)return;document.getElementById('loanErr').textContent='';document.getElementById('codeInput').value='';document.getElementById('loanModal').classList.add('active');};
-document.getElementById('loanCancel').onclick=()=>document.getElementById('loanModal').classList.remove('active');
-document.getElementById('loanConfirm').onclick=async()=>{
-  const book=BOOKS.find(b=>b.id===currentBookId);if(!book)return;
-  const code=document.getElementById('codeInput').value.trim().toLowerCase();
-  const err=document.getElementById('loanErr');const btn=document.getElementById('loanConfirm');
-  if(!VALID_CODES.includes(code)){err.textContent='invalid code.';return;}
-  if(sessionLoans[book.id]){err.textContent='already loaned.';return;}
-  sessionLoans[book.id]=true;btn.textContent='sending...';btn.disabled=true;
-  try{if(window.emailjs)await emailjs.send(EMAILJS_SERVICE,EMAILJS_TEMPLATE,{'user-name':CODE_NAMES[code]||code,'book_title':book.title,'book_author':book.author==='N/A'?'':book.author});}catch(e){console.error(e);}
-  btn.textContent='confirm';btn.disabled=false;
-  document.getElementById('loanModal').classList.remove('active');
-  const lb=document.getElementById('loanBtn');lb.textContent='on loan';lb.className='lbtn onloan';lb.disabled=true;
+// ── LOAN REQUEST ──
+function closeLoan(){$('loanModal').classList.remove('active');}
+$('loanBtn').onclick=()=>{
+  $('lmTitle').textContent=currentBook.title;$('loanErr').textContent='';
+  $('loanModal').classList.add('active');$('nameInput').focus();
+};
+$('loanCancel').onclick=closeLoan;
+$('loanModal').onclick=e=>{if(e.target===$('loanModal'))closeLoan();};
+$('loanForm').onsubmit=async e=>{
+  e.preventDefault();
+  const b=currentBook,btn=$('loanConfirm'),err=$('loanErr');
+  if(!b||btn.disabled)return;
+  const name=$('nameInput').value.trim().replace(/\s+/g,' ');
+  const insta=$('instaInput').value.trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[/?].*$/,'');
+  err.textContent='';
+  if(!name){err.textContent='enter your name so jo knows who is asking.';$('nameInput').focus();return;}
+  if(insta&&!/^[A-Za-z0-9._]{1,30}$/.test(insta)){err.textContent='that instagram name has characters instagram does not allow. check it or leave it empty.';$('instaInput').focus();return;}
+  btn.disabled=true;btn.textContent='sending';
+  try{
+    if(!window.loans)throw new Error('loan service did not load');
+    await Promise.race([window.loans.request(b.key,name,insta),new Promise((_,no)=>setTimeout(()=>no(new Error('timed out')),15000))]);
+    requested.add(b.key);
+    closeLoan();
+    if(currentBook===b){paintStatus();$('dcS').textContent="request sent. jo will confirm it with you.";}
+    // The request is already saved; this email only alerts jo.
+    if(window.emailjs)emailjs.send(EMAILJS_SERVICE,EMAILJS_TEMPLATE,{'user-name':insta?`${name} (@${insta})`:name,'book_title':b.title,'book_author':b.author==='N/A'?'':b.author}).catch(x=>console.error('email:',x));
+  }catch(x){
+    console.error('loan request:',x);
+    err.textContent='the request was not sent. check your connection and try again, or message jo directly.';
+  }
+  btn.disabled=false;btn.textContent='request loan';
 };
 
 // ── SEARCH ──
 function openSearch(){
-  document.getElementById('searchBox').classList.add('open');
-  document.getElementById('searchInput').value='';
-  document.getElementById('searchResults').innerHTML='';
-  document.getElementById('dim').classList.add('on');
-  setTimeout(()=>document.getElementById('searchInput').focus(),80);
+  if(introActive)return;
+  $('searchBox').classList.add('open');$('searchInput').value='';$('searchResults').replaceChildren();
+  $('dim').classList.add('on');$('searchInput').focus();
 }
-function closeSearch(){document.getElementById('searchBox').classList.remove('open');document.getElementById('dim').classList.remove('on');}
-document.getElementById('searchClose').onclick=closeSearch;
-document.getElementById('searchInput').addEventListener('input',e=>{
-  const q=e.target.value.toLowerCase();
-  const res=document.getElementById('searchResults');
-  res.innerHTML='';
-  if(!q){return;}
-  const matches=BOOKS.filter(b=>(b.title+b.author+b.tags+b.cat+b.sub).toLowerCase().includes(q)).slice(0,12);
-  matches.forEach(b=>{
-    const d=document.createElement('div');d.className='sr';
-    d.innerHTML=`${b.title}<div class="src">${b.cat} · ${b.sub}${b.author!=='N/A'?' · '+b.author:''}</div>`;
+function closeSearch(){$('searchBox').classList.remove('open');$('dim').classList.remove('on');}
+$('searchClose').onclick=closeSearch;
+$('searchOpen').onclick=()=>{closeCard();openSearch();};
+$('searchInput').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase(),res=$('searchResults');
+  res.replaceChildren();
+  if(!q)return;
+  const hits=BOOKS.filter(b=>[b.title,b.author,b.tags,b.cat,b.sub].join(' ').toLowerCase().includes(q)).slice(0,12);
+  hits.forEach(b=>{
+    const d=document.createElement('button'),m=document.createElement('span');
+    d.className='sr';m.className='src';d.textContent=b.title;
+    m.textContent=(b.author!=='N/A'?b.author+', ':'')+b.cat;d.appendChild(m);
     d.onclick=()=>{
       closeSearch();
-      const bn=bookNodes.find(n=>n.book.id===b.id);
-      if(bn){
-        if(focusedCat&&focusedCat!==b.cat)returnToFull();
-        targetCamX=-bn.x;targetCamY=-bn.y;targetZoom=2.5;
-        setTimeout(()=>openBook(bn),300);
-      }
+      if(focusedCat&&focusedCat!==b.cat)returnToFull();
+      targetZoom=Math.max(targetZoom,1.4);
+      openBook(bookNodes.find(n=>n.book===b));
     };
     res.appendChild(d);
   });
-  if(!matches.length){res.innerHTML='<div class="sr" style="color:rgba(255,255,255,0.2)">no results</div>';}
+  if(!hits.length){const d=document.createElement('div');d.className='sr';d.textContent='no books match. try a shorter word.';res.appendChild(d);}
 });
 
 // ── LEGEND ──
-const leg=document.getElementById('legend');
-Object.entries(CAT_COLORS).forEach(([cat,col])=>{leg.innerHTML+=`<div class="li"><div class="ld" style="background:${col}"></div><div class="ll">${cat.toLowerCase()}</div></div>`;});
-
-// ── ADMIN ──
-document.getElementById('siteTitle').onclick=()=>{document.getElementById('adminPortal').classList.add('open');document.getElementById('adminIn').value='';document.getElementById('adminErr').textContent='';setTimeout(()=>document.getElementById('adminIn').focus(),50);};
-document.getElementById('adminPortal').onclick=e=>{if(e.target===document.getElementById('adminPortal'))document.getElementById('adminPortal').classList.remove('open');};
-document.getElementById('adminIn').addEventListener('keydown',e=>{
-  if(e.key==='Escape'){document.getElementById('adminPortal').classList.remove('open');return;}
-  if(e.key==='Enter'){if(document.getElementById('adminIn').value.trim()===_s){window.location.href='admin.html';}else{document.getElementById('adminErr').textContent='incorrect.';document.getElementById('adminIn').value='';}}
-});
+$('legend').innerHTML=Object.entries(CAT_COLORS).map(([c,col])=>`<div class="li cat"><div class="ld" style="background:${col}"></div><div class="ll">${c.toLowerCase()}</div></div>`).join('')+'<div class="li"><div class="ld out"></div><div class="ll">out on loan</div></div>';
 
 window.addEventListener('load',()=>{if(window.emailjs)emailjs.init({publicKey:EMAILJS_PUBLIC});});
+</script>
+<script type="module">
+import {db} from './firebase.js';
+import {collection,getDocs,addDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-lite.js';
+window.loans={
+  async statuses(){
+    const snap=await getDocs(collection(db,'status'));
+    return new Map(snap.docs.map(d=>[d.id,{state:d.data().state,until:d.data().until.toDate()}]));
+  },
+  request:(bookId,name,insta)=>addDoc(collection(db,'requests'),{bookId,name,insta,status:'pending',createdAt:serverTimestamp()})
+};
+window.dispatchEvent(new Event('loans-ready'));
 </script>
 </body>
 </html>

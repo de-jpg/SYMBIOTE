@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex"/>
+<title>jo's library, loans</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#000;color:rgba(255,255,255,0.82);font-family:'Courier New',Courier,monospace;font-size:14px;line-height:1.55;}
+main{max-width:720px;margin:0 auto;padding:22px 20px 90px;}
+button,input,textarea{font:inherit;color:inherit;}
+a{color:inherit;text-underline-offset:3px;}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+[hidden]{display:none !important;}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:44px;}
+header a{text-decoration:none;padding:10px 0;}
+header a:hover{text-decoration:underline;}
+.link{background:none;border:none;padding:10px 0;color:rgba(255,255,255,0.7);cursor:pointer;}
+.link:hover{color:#fff;text-decoration:underline;}
+h1{font-size:22px;font-weight:normal;color:#fff;margin-bottom:10px;}
+h2{font-size:17px;font-weight:normal;color:#fff;}
+section{margin-top:44px;}
+.empty{color:rgba(255,255,255,0.62);margin-top:8px;}
+.loan{position:relative;padding:20px 0 20px 26px;border-bottom:1px solid rgba(255,255,255,0.16);}
+.loan::before{content:'';position:absolute;left:0;top:26px;width:11px;height:11px;border-radius:50%;background:var(--c);}
+.title{font-size:16px;color:#fff;overflow-wrap:anywhere;}
+.who{overflow-wrap:anywhere;}
+.when{color:rgba(255,255,255,0.65);}
+.late,.warn,#err{color:#ff8f98;}
+/* the 14 days, one dot each, filled as they pass */
+.days{display:flex;align-items:center;margin:14px 0 6px;max-width:420px;}
+.days i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--c);flex:none;}
+.days i.past{background:var(--c);}
+.days i+i{margin-left:calc((100% - 126px)/13);}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+.btn{min-height:44px;padding:9px 16px;background:none;border:1px solid rgba(255,255,255,0.35);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;}
+.btn:hover{border-color:#fff;color:#fff;}
+.btn.main{background:#fff;border-color:#fff;color:#000;}
+.btn.main:hover{background:rgba(255,255,255,0.85);color:#000;}
+.btn:disabled{opacity:0.5;cursor:default;}
+textarea,.field{width:100%;background:transparent;border:1px solid rgba(255,255,255,0.35);border-radius:0;color:#fff;font-size:16px;padding:11px 12px;margin-top:6px;}
+textarea{min-height:112px;margin-top:14px;resize:vertical;}
+form label{display:block;margin-top:16px;}
+#err{margin-bottom:20px;}
+</style>
+</head>
+<body>
+<main>
+  <header><a href="./">← back to the library</a><button class="link" id="signOut" hidden>sign out</button></header>
+  <div id="err" role="alert"></div>
+  <div id="gate">
+    <h1>loans</h1>
+    <p id="gateText">checking whether you are signed in.</p>
+    <div class="acts"><button class="btn main" id="signIn" hidden>sign in with google</button></div>
+  </div>
+  <div id="app" hidden>
+    <h1>loans</h1>
+    <button class="link" id="reload">check for new requests</button>
+    <section><h2>new requests</h2><div id="pending"></div></section>
+    <section><h2>waiting for pickup</h2><div id="reserved"></div></section>
+    <section><h2>on loan</h2><div id="onloan"></div></section>
+    <section>
+      <h2>lend a book in person</h2>
+      <form id="direct" novalidate>
+        <label>book<input class="field" id="dBook" list="titles" autocomplete="off"/></label><datalist id="titles"></datalist>
+        <label>who is taking it<input class="field" id="dName" maxlength="60" autocomplete="off"/></label>
+        <label>instagram (optional)<input class="field" id="dInsta" maxlength="31" placeholder="@" autocapitalize="none" autocomplete="off"/></label>
+        <div class="warn" id="dErr" role="alert"></div>
+        <div class="acts"><button class="btn main">start 14-day loan</button></div>
+      </form>
+    </section>
+  </div>
+</main>
+<script src="books.js"></script>
+<script type="module">
+import {app,db} from './firebase.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {collection,doc,getDocs,writeBatch,Timestamp,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-lite.js';
+
+const PICKUP_DAYS=7,LOAN_DAYS=14,LIMIT=2,DAY=86400000;
+const $=id=>document.getElementById(id);
+const auth=getAuth(app);
+const byKey=new Map(BOOKS.map(b=>[b.key,b]));
+let loans=[];
+
+const title=l=>byKey.get(l.bookId)?.title||`unknown book (${l.bookId})`;
+const same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+const date=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long'});
+const lapsed=l=>l.status==='reserved'&&l.until<new Date();
+const active=l=>l.status==='onloan'||(l.status==='reserved'&&!lapsed(l));
+const inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);d.setHours(23,59,59,0);return d;};
+const daysTo=d=>{const a=new Date(d),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((a-b)/DAY);};
+const plural=n=>`${n} ${n===1?'day':'days'}`;
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function button(text,fn,main){
+  const b=el('button','btn'+(main?' main':''),text);
+  b.onclick=async()=>{b.disabled=true;await fn();b.disabled=false;};
+  return b;
+}
+
+// ── DATA ──
+async function load(){
+  const snap=await getDocs(collection(db,'requests'));
+  loans=snap.docs.map(d=>{const x=d.data();return{id:d.id,...x,createdAt:x.createdAt?.toDate()||new Date(),until:x.until?.toDate()};});
+  draw();
+}
+async function save(change){
+  $('err').textContent='';
+  try{const b=writeBatch(db);change(b);await b.commit();await load();return true;}
+  catch(e){console.error(e);$('err').textContent='that change was not saved. check your connection and try again.';scrollTo(0,0);return false;}
+}
+const reqRef=id=>doc(db,'requests',id),statRef=k=>doc(db,'status',k);
+// One book has one public status. Clear out any lapsed reservation in the same step.
+function clearLapsed(b,key,except){loans.filter(l=>l.bookId===key&&l.id!==except&&lapsed(l)).forEach(l=>b.delete(reqRef(l.id)));}
+function setState(l,state,days){
+  const until=Timestamp.fromDate(inDays(days));
+  return save(b=>{clearLapsed(b,l.bookId,l.id);b.update(reqRef(l.id),{status:state,until});b.set(statRef(l.bookId),{state,until});});
+}
+function blocker(l){return loans.find(o=>o.id!==l.id&&o.bookId===l.bookId&&active(o));}
+function overLimit(name,id){
+  const n=loans.filter(o=>o.id!==id&&active(o)&&same(o.name,name)).length;
+  return n<LIMIT||confirm(`${name} already has ${n} books. lend another one?`);
+}
+const finish=l=>save(b=>{b.delete(reqRef(l.id));if(!blocker(l))b.delete(statRef(l.bookId));});
+const decline=l=>save(b=>b.delete(reqRef(l.id)));
+
+// ── DRAWING ──
+function row(l){
+  const r=el('div','loan');r.style.setProperty('--c',CAT_COLORS[byKey.get(l.bookId)?.cat]||'#fff');
+  r.append(el('div','title',title(l)));
+  const who=el('div','who',l.name);
+  if(l.insta){const a=el('a',null,'@'+l.insta);a.href='https://www.instagram.com/'+encodeURIComponent(l.insta)+'/';a.target='_blank';a.rel='noopener';who.append(', ',a);}
+  r.append(who);return r;
+}
+function acts(r,...bs){const a=el('div','acts');a.append(...bs);r.append(a);}
+function fill(id,items,empty,make){$(id).replaceChildren(...(items.length?items.map(make):[el('p','empty',empty)]));}
+
+function draw(){
+  fill('pending',loans.filter(l=>l.status==='pending').sort((a,b)=>a.createdAt-b.createdAt),'no one is waiting for an answer.',l=>{
+    const r=row(l),out=blocker(l);
+    r.append(el('div','when','asked on '+date(l.createdAt)));
+    if(out)r.append(el('div','warn',`${out.name} has this book ${out.status==='reserved'?'reserved':'on loan'} right now.`));
+    const yes=button('approve',()=>overLimit(l.name,l.id)&&setState(l,'reserved',PICKUP_DAYS),true);
+    if(out)yes.disabled=true;
+    acts(r,yes,button('decline',()=>decline(l)));return r;
+  });
+  fill('reserved',loans.filter(l=>l.status==='reserved').sort((a,b)=>a.until-b.until),'no approved books are waiting to be picked up.',l=>{
+    const r=row(l),gone=lapsed(l),out=blocker(l);
+    r.append(el('div',gone?'warn':'when',gone?'not picked up in 7 days, so the book is free again.':'held until '+date(l.until)));
+    const give=button('handed over',()=>setState(l,'onloan',LOAN_DAYS),true);if(out)give.disabled=true;
+    acts(r,give,button(gone?'remove':'cancel',()=>finish(l)));return r;
+  });
+  fill('onloan',loans.filter(l=>l.status==='onloan').sort((a,b)=>a.until-b.until),'every book is home.',l=>{
+    const r=row(l),left=daysTo(l.until),line=el('div','days');line.setAttribute('aria-hidden','true');
+    for(let i=0;i<LOAN_DAYS;i++)line.append(el('i',i<LOAN_DAYS-left?'past':''));
+    r.append(line,el('div',left<0?'late':'when',left<0?`${plural(-left)} late, was due ${date(l.until)}`:left===0?'due back today':`${plural(left)} left, due ${date(l.until)}`));
+    acts(r,button('returned',()=>finish(l),true),button('remind',()=>remind(r,l,left)));return r;
+  });
+}
+async function remind(r,l,left){
+  r.querySelector('.note')?.remove();
+  const box=el('div','note'),t=el('textarea');
+  t.setAttribute('aria-label','reminder message');
+  t.value=`hey ${l.name}, ${title(l)} ${left<0?'was due back on':'is due back on'} ${date(l.until)}. when can you pass it back to me?`;
+  const note=el('div','when');
+  const copy=async()=>{try{await navigator.clipboard.writeText(t.value);note.textContent='message copied.';}catch{t.select();note.textContent='select the message and copy it.';}};
+  box.append(t,note);
+  const a=[button('copy message',copy)];
+  if(l.insta){const go=el('a','btn main','open instagram chat');go.href='https://ig.me/m/'+encodeURIComponent(l.insta);go.target='_blank';go.rel='noopener';a.unshift(go);}
+  else box.append(el('div','when',`${l.name} left no instagram, so send it another way.`));
+  acts(box,...a);r.append(box);await copy();
+}
+
+// ── LEND IN PERSON ──
+$('titles').append(...BOOKS.map(b=>{const o=el('option');o.value=b.title;return o;}));
+$('direct').onsubmit=async e=>{
+  e.preventDefault();
+  const b=BOOKS.find(x=>same(x.title,$('dBook').value)),name=$('dName').value.trim(),insta=$('dInsta').value.trim().replace(/^@/,'');
+  const err=$('dErr'),btn=e.submitter||$('direct').querySelector('button');err.textContent='';
+  if(!b)return err.textContent='pick a book from the list.';
+  if(!name)return err.textContent='enter who is taking it.';
+  if(insta&&!/^[A-Za-z0-9._]{1,30}$/.test(insta))return err.textContent='check the instagram name.';
+  const out=loans.find(o=>o.bookId===b.key&&active(o));
+  if(out)return err.textContent=`${out.name} has this book ${out.status==='reserved'?'reserved':'on loan'} right now.`;
+  if(!overLimit(name))return;
+  btn.disabled=true;
+  const until=Timestamp.fromDate(inDays(LOAN_DAYS));
+  if(await save(w=>{clearLapsed(w,b.key);w.set(doc(collection(db,'requests')),{bookId:b.key,name,insta,status:'onloan',createdAt:serverTimestamp(),until});w.set(statRef(b.key),{state:'onloan',until});}))$('direct').reset();
+  btn.disabled=false;
+};
+
+// ── SIGN IN ──
+function gate(text,canSignIn){$('app').hidden=true;$('gate').hidden=false;$('gateText').textContent=text;$('signIn').hidden=!canSignIn;}
+$('signIn').onclick=async()=>{
+  $('err').textContent='';
+  const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await signInWithPopup(auth,p);}
+  catch(e){
+    console.error(e);
+    if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;
+    $('err').textContent=e.code==='auth/popup-blocked'?'your browser blocked the google window. allow pop-ups for this site and try again.'
+      :e.code==='auth/unauthorized-domain'?'firebase does not know this site yet. add its domain under authentication, settings, authorised domains.'
+      :'google sign-in did not finish. try again.';
+  }
+};
+$('signOut').onclick=()=>signOut(auth);
+$('reload').onclick=()=>open_();
+async function open_(){
+  $('err').textContent='';
+  try{await load();$('gate').hidden=true;$('app').hidden=false;}
+  catch(e){
+    console.error(e);
+    if(e.code==='permission-denied')gate(`${auth.currentUser?.email} is signed in, but only jo's account can open the loans.`,true);
+    else{if($('app').hidden)gate('the loans did not load.',false);$('err').textContent='could not reach the loan list. check your connection and reload the page.';}
+  }
+}
+onAuthStateChanged(auth,u=>{
+  $('signOut').hidden=!u;
+  if(u)open_();else{loans=[];gate('sign in with your google account to approve requests and track books.',true);}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('app').hidden&&!document.querySelector('.note'))open_();});
+</script>
+</body>
+</html>
